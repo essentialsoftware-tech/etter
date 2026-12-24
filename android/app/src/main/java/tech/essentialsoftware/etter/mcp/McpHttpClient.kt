@@ -79,7 +79,7 @@ class McpHttpClient(
         val headers = mutableMapOf<String, String>()
         if (token.isNotBlank()) headers["Authorization"] = "Bearer $token"
         sessionId?.let { headers["Mcp-Session-Id"] = it }
-        val response = JsonHttp.post(endpoint, request, headers)
+        val response = JsonHttp.post(endpoint, request, headers, timeoutMs = 10_000)
         response.headers.entries.firstOrNull { (name, _) ->
             name.equals("Mcp-Session-Id", ignoreCase = true)
         }?.let { sessionId = it.value }

@@ -44,6 +44,8 @@ Abre la carpeta `android` en Android Studio o ejecuta `./gradlew assembleDebug` 
 - Token bearer del servidor MCP, si lo usa.
 - URL de Ollama y nombre del modelo local.
 
+La app chatea con Ollama aunque no haya ningún servidor MCP disponible: si el servidor no responde, el chat sigue funcionando sin herramientas y se reintenta al crear un agente nuevo (por ejemplo, al guardar Ajustes).
+
 Las credenciales se guardan con `EncryptedSharedPreferences`. El tráfico cleartext está limitado a `127.0.0.1` y `localhost`; las conexiones remotas deben usar HTTPS.
 
 ## Integraciones

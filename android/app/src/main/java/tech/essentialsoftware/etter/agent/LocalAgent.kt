@@ -12,14 +12,19 @@ class LocalAgent(private val settings: SettingsStore) {
     private val mcp = McpHttpClient(settings.mcpUrl, settings.mcpToken)
     private val tools = mutableListOf<McpTool>()
     private var started = false
+    private var mcpUnavailable = false
 
     @Synchronized
     fun start() {
-        if (started) return
-        mcp.initialize()
-        tools.clear()
-        tools.addAll(mcp.listTools())
-        started = true
+        if (started || mcpUnavailable) return
+        try {
+            mcp.initialize()
+            tools.clear()
+            tools.addAll(mcp.listTools())
+            started = true
+        } catch (_: Exception) {
+            mcpUnavailable = true
+        }
     }
 
     fun toolNames(): List<String> {
@@ -42,12 +47,17 @@ class LocalAgent(private val settings: SettingsStore) {
             val assistant = ChatMessage("assistant", content, calls)
             messages.add(assistant)
             for (index in 0 until calls.length()) {
-                val call = calls.getJSONObject(index)
+                val call = calls.optJSONObject(index) ?: continue
                 val function = call.optJSONObject("function") ?: call
-                val name = function.getString("name")
+                val name = function.optString("name", "")
+                if (name.isEmpty()) continue
                 val arguments = when (val value = function.opt("arguments")) {
                     is JSONObject -> value
-                    is String -> JSONObject(value)
+                    is String -> try {
+                        JSONObject(value)
+                    } catch (_: Exception) {
+                        JSONObject()
+                    }
                     else -> JSONObject()
                 }
                 val callId = call.optString("id", "call_$index")
@@ -77,7 +87,9 @@ class LocalAgent(private val settings: SettingsStore) {
         val request = JSONObject()
             .put("model", settings.modelName)
             .put("messages", jsonArray(messages.map { it.toJson() }))
-            .put("tools", jsonArray(tools.map { tool ->
+            .put("stream", false)
+        if (tools.isNotEmpty()) {
+            request.put("tools", jsonArray(tools.map { tool ->
                 JSONObject()
                     .put("type", "function")
                     .put(
@@ -88,8 +100,16 @@ class LocalAgent(private val settings: SettingsStore) {
                             .put("parameters", tool.inputSchema),
                     )
             }))
-            .put("stream", false)
-        val response = JsonHttp.post("${settings.modelUrl}/api/chat", request)
+        }
+        val response = try {
+            JsonHttp.post("${settings.modelUrl}/api/chat", request)
+        } catch (error: Exception) {
+            throw IllegalStateException(
+                "No se pudo conectar con Ollama en ${settings.modelUrl}. " +
+                    "Comprueba que Ollama esté en ejecución y que el modelo esté descargado.",
+                error,
+            )
+        }
         if (response.code !in 200..299) {
             throw IllegalStateException("Ollama HTTP ${response.code}: ${response.body}")
         }
