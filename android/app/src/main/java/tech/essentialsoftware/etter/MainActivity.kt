@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import tech.essentialsoftware.etter.data.SettingsStore
+import tech.essentialsoftware.etter.ui.EtterApp
 import tech.essentialsoftware.etter.ui.EtterTheme
 
 class MainActivity : ComponentActivity() {

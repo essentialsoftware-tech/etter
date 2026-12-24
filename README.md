@@ -54,7 +54,13 @@ Las llamadas de voz Matrix necesitan un servidor MCP compatible con MatrixRTC y 
 
 ## Instalables CI
 
-El workflow [.github/workflows/installers.yml](.github/workflows/installers.yml) genera artifacts para Android, Linux, macOS y Windows al abrir PRs relacionados, al integrar en `main` o bajo demanda. Android produce un APK `debug` instalable; desktop produce DEB/tarball, PKG e Inno Setup. Los binarios de CI no están firmados con certificados de producción. Consulta [packaging/README.md](packaging/README.md).
+El workflow [.github/workflows/installers.yml](.github/workflows/installers.yml) genera artifacts para Android, Linux, macOS y Windows al abrir PRs relacionados, al integrar en `main` o bajo demanda. Además crea un ZIP `etter-actions-bundle` con los archivos disponibles y `RESULTS.txt`. Para descargarlo:
+
+```bash
+gh run download <run_id> --repo essentialsoftware-tech/etter --name etter-actions-bundle --dir ./etter-actions
+```
+
+También puedes entrar en Actions → Installers → ejecución → Artifacts. Android produce un APK `debug` instalable; desktop produce DEB/tarball, PKG e Inno Setup. No se crean releases. Los binarios de CI no están firmados con certificados de producción. Consulta [packaging/README.md](packaging/README.md).
 
 ## Verificación
 
@@ -63,4 +69,4 @@ cargo test --workspace
 cargo fmt --all -- --check
 ```
 
-El proyecto Android no se compila en el sandbox de esta sesión porque no incluye JDK/Android SDK.
+La compilación Android se verificó con JDK 17 y Android SDK 35 mediante `./gradlew assembleDebug`; el workflow la repite en CI.

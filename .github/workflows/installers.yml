@@ -28,9 +28,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK 35 packages
-        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;34.0.0 build-tools;35.0.0'
       - name: Build installable APK
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug
@@ -125,12 +125,55 @@ jobs:
           New-Item -ItemType Directory -Force -Path 'dist/windows' | Out-Null
           $binary = (Join-Path (Get-Location) 'target/release/etter_desktop.exe').Replace('\', '/')
           $output = (Join-Path (Get-Location) 'dist/windows').Replace('\', '/')
-          $iscc = Get-ChildItem -Path (Join-Path $env:ChocolateyInstall 'innosetup') -Filter 'ISCC.exe' -Recurse | Select-Object -First 1 -ExpandProperty FullName
-          & $iscc 'packaging/windows/etter.iss' "/DMyAppVersion=$version" "/DMyAppBinary=$binary" "/DMyAppOutput=$output"
+          $isccPath = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          if (-not $isccPath) {
+            $isccPath = Get-ChildItem -Path 'C:\Program Files (x86)\Inno Setup 6', 'C:\Program Files\Inno Setup 6' -Filter 'ISCC.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $isccPath) { throw 'ISCC.exe not found' }
+          & $isccPath 'packaging/windows/etter.iss' "/DMyAppVersion=$version" "/DMyAppBinary=$binary" "/DMyAppOutput=$output"
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
       - uses: actions/upload-artifact@v4
         with:
           name: etter-windows-installer
           path: dist/windows/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  artifacts:
+    name: Downloadable bundle
+    needs: [android, linux, macos, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download available artifacts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: etter-*
+          path: artifact-input
+          merge-multiple: true
+      - name: Create downloadable bundle
+        shell: bash
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ANDROID_RESULT: ${{ needs.android.result }}
+          LINUX_RESULT: ${{ needs.linux.result }}
+          MACOS_RESULT: ${{ needs.macos.result }}
+          WINDOWS_RESULT: ${{ needs.windows.result }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifact-input package
+          {
+            echo "Etter Actions run: $RUN_URL"
+            echo "Android: $ANDROID_RESULT | Linux: $LINUX_RESULT | macOS: $MACOS_RESULT | Windows: $WINDOWS_RESULT"
+          } > package/RESULTS.txt
+          find artifact-input -type f -exec cp {} package/ \;
+          (cd package && zip -q -r "../etter-actions-$RUN_ID.zip" .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: etter-actions-bundle
+          path: etter-actions-*.zip
           if-no-files-found: error
           retention-days: 14
