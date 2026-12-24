@@ -34,8 +34,10 @@ fn default_model_url() -> String {
     "http://127.0.0.1:11434".to_string()
 }
 
+pub const DEFAULT_MODEL: &str = "qwen2.5:1.5b";
+
 fn default_model() -> String {
-    "llama3.2:1b".to_string()
+    DEFAULT_MODEL.to_string()
 }
 
 impl Default for AppConfig {
@@ -66,6 +68,11 @@ impl AppConfig {
         {
             return Err(EtterError::new(
                 "El modelo local solo admite URLs HTTP en 127.0.0.1 o localhost",
+            ));
+        }
+        if !self.model.to_ascii_lowercase().contains("qwen") {
+            return Err(EtterError::new(
+                "El modelo local debe ser de la familia Qwen",
             ));
         }
         let mut names = std::collections::BTreeSet::new();
@@ -104,5 +111,15 @@ mod tests {
     fn accepts_loopback_model_urls() {
         let config = AppConfig::default();
         assert!(config.validate().is_ok());
+        assert_eq!(config.model, DEFAULT_MODEL);
+    }
+
+    #[test]
+    fn rejects_non_qwen_models() {
+        let config = AppConfig {
+            model: "llama3.2:1b".into(),
+            ..AppConfig::default()
+        };
+        assert!(config.validate().is_err());
     }
 }

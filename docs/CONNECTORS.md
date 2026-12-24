@@ -9,7 +9,7 @@ Añade servidores a `~/.config/etter/mcp.json`:
 ```json
 {
   "model_url": "http://127.0.0.1:11434",
-  "model": "llama3.2:1b",
+  "model": "qwen2.5:1.5b",
   "servers": [
     {
       "name": "matrix",

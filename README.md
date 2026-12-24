@@ -16,8 +16,10 @@ Etter es una base de asistente personal que funciona con IA local y MCP estánda
 1. Instala [Ollama](https://ollama.com/) y prepara un modelo pequeño, por ejemplo:
 
    ```bash
-   ollama run llama3.2:1b
+   ollama run qwen2.5:1.5b
    ```
+
+   Para dispositivos con menos recursos puedes usar `qwen2.5:0.5b` y seleccionarlo en la configuración o en Ajustes de Android. Ambos clientes rechazan modelos no Qwen y URLs de Ollama remotas.
 
 2. Copia la configuración base:
 
@@ -49,6 +51,10 @@ Las credenciales se guardan con `EncryptedSharedPreferences`. El tráfico cleart
 Matrix, correo, teléfono y navegador se exponen como herramientas MCP. El agente no adivina ni simula acciones: llama a la herramienta configurada y devuelve su resultado al modelo. Consulta [docs/CONNECTORS.md](docs/CONNECTORS.md) para los contratos y [docs/SECURITY.md](docs/SECURITY.md) para permisos.
 
 Las llamadas de voz Matrix necesitan un servidor MCP compatible con MatrixRTC y una interfaz de llamada nativa; esta base incluye el cliente de herramientas, pero no una implementación propia de MatrixRTC. El acceso a notificaciones, salud, calendario y contactos del teléfono requiere un servidor MCP instalado en ese teléfono y permisos explícitos del usuario.
+
+## Instalables CI
+
+El workflow [.github/workflows/installers.yml](.github/workflows/installers.yml) genera artifacts para Android, Linux, macOS y Windows al abrir PRs relacionados, al integrar en `main` o bajo demanda. Android produce un APK `debug` instalable; desktop produce DEB/tarball, PKG e Inno Setup. Los binarios de CI no están firmados con certificados de producción. Consulta [packaging/README.md](packaging/README.md).
 
 ## Verificación
 

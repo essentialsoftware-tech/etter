@@ -247,7 +247,7 @@ private fun SettingsDialog(
                 OutlinedTextField(
                     value = modelName,
                     onValueChange = { modelName = it },
-                    label = { Text("Modelo local") },
+                    label = { Text("Modelo Qwen local") },
                     singleLine = true,
                 )
             }

@@ -10,7 +10,7 @@
 
 ## Diseño para dispositivos modestos
 
-- Modelo local configurable, con `llama3.2:1b` como valor inicial.
+- Modelo local Qwen configurable, con `qwen2.5:1.5b` como valor inicial y `qwen2.5:0.5b` para dispositivos más limitados. Android y escritorio rechazan URLs remotas y modelos de otras familias.
 - Desktop sin un runtime UI pesado: un pequeño servidor Rust y recursos embebidos.
 - Avatar Android dibujado con Compose Canvas a un máximo de aproximadamente 30 FPS.
 - El avatar web se pausa fuera de pantalla y muestra una cara fija con `prefers-reduced-motion`.
