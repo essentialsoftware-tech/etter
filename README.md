@@ -1,2 +1,60 @@
 # etter
-A local AI agent for all your daily tasks
+
+A local AI agent for all your daily tasks.
+
+Etter es una base de asistente personal que funciona con IA local y MCP estándar. No necesita una API de un proveedor en la nube: el modelo se conecta a Ollama en `127.0.0.1` y las integraciones se conectan mediante servidores MCP que tú configuras.
+
+## Componentes
+
+- `crates/etter_core`: agente Rust, cliente MCP por `stdio`, herramientas y cliente Ollama.
+- `crates/etter_desktop`: escritorio Rust ligero. Sirve una interfaz local únicamente en `127.0.0.1`, con token de sesión y CSP.
+- `android`: aplicación Android Kotlin/Jetpack Compose con Material 3, formas expresivas y avatar animado nativo.
+- `desktop/assets/avatar.js`: motor R Avatars con estados `idle`, `listening`, `thinking`, `working`, `success`, `error`, `sleeping`, `waking`, `celebrating` y `confused`.
+
+## Inicio rápido
+
+1. Instala [Ollama](https://ollama.com/) y prepara un modelo pequeño, por ejemplo:
+
+   ```bash
+   ollama run llama3.2:1b
+   ```
+
+2. Copia la configuración base:
+
+   ```bash
+   mkdir -p ~/.config/etter
+   cp examples/mcp.json ~/.config/etter/mcp.json
+   ```
+
+3. Ejecuta el escritorio:
+
+   ```bash
+   cargo run -p etter_desktop
+   ```
+
+   La URL se abre en el navegador del sistema. El servidor Rust solo escucha en loopback; no lo expongas en una red pública.
+
+## Android
+
+Abre la carpeta `android` en Android Studio o ejecuta `./gradlew assembleDebug` con JDK 17 y Android SDK 35. En Ajustes de la app indica:
+
+- URL MCP Streamable HTTP, por ejemplo `http://127.0.0.1:8000/mcp`.
+- Token bearer del servidor MCP, si lo usa.
+- URL de Ollama y nombre del modelo local.
+
+Las credenciales se guardan con `EncryptedSharedPreferences`. El tráfico cleartext está limitado a `127.0.0.1` y `localhost`; las conexiones remotas deben usar HTTPS.
+
+## Integraciones
+
+Matrix, correo, teléfono y navegador se exponen como herramientas MCP. El agente no adivina ni simula acciones: llama a la herramienta configurada y devuelve su resultado al modelo. Consulta [docs/CONNECTORS.md](docs/CONNECTORS.md) para los contratos y [docs/SECURITY.md](docs/SECURITY.md) para permisos.
+
+Las llamadas de voz Matrix necesitan un servidor MCP compatible con MatrixRTC y una interfaz de llamada nativa; esta base incluye el cliente de herramientas, pero no una implementación propia de MatrixRTC. El acceso a notificaciones, salud, calendario y contactos del teléfono requiere un servidor MCP instalado en ese teléfono y permisos explícitos del usuario.
+
+## Verificación
+
+```bash
+cargo test --workspace
+cargo fmt --all -- --check
+```
+
+El proyecto Android no se compila en el sandbox de esta sesión porque no incluye JDK/Android SDK.
