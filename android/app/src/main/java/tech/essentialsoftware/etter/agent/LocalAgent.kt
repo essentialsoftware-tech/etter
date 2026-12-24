@@ -2,6 +2,7 @@ package tech.essentialsoftware.etter.agent
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.URI
 import tech.essentialsoftware.etter.data.SettingsStore
 import tech.essentialsoftware.etter.mcp.JsonHttp
 import tech.essentialsoftware.etter.mcp.McpHttpClient
@@ -27,6 +28,7 @@ class LocalAgent(private val settings: SettingsStore) {
     }
 
     fun chat(input: String): String {
+        validateModelConfiguration()
         start()
         val messages = mutableListOf(
             ChatMessage("system", SYSTEM_PROMPT),
@@ -58,6 +60,17 @@ class LocalAgent(private val settings: SettingsStore) {
             }
         }
         return "El modelo superó el límite de rondas de herramientas"
+    }
+
+    private fun validateModelConfiguration() {
+        if (!settings.modelUrl.isLoopbackHttpUrl()) {
+            throw IllegalArgumentException(
+                "El modelo Qwen debe usar Ollama en 127.0.0.1 o localhost",
+            )
+        }
+        if (!settings.modelName.contains("qwen", ignoreCase = true)) {
+            throw IllegalArgumentException("El modelo local debe ser de la familia Qwen")
+        }
     }
 
     private fun ollamaChat(messages: List<ChatMessage>): JSONObject {
@@ -108,4 +121,18 @@ class LocalAgent(private val settings: SettingsStore) {
             return array
         }
     }
+}
+
+private fun String.isLoopbackHttpUrl(): Boolean {
+    val uri = try {
+        URI(this)
+    } catch (_: Exception) {
+        return false
+    }
+    return uri.scheme == "http" &&
+        uri.userInfo == null &&
+        uri.query == null &&
+        uri.fragment == null &&
+        (uri.host == "127.0.0.1" || uri.host == "localhost") &&
+        (uri.port == -1 || uri.port > 0)
 }

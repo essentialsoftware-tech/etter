@@ -38,6 +38,6 @@ class SettingsStore(context: Context) {
         private const val KEY_MODEL_NAME = "model_name"
         private const val DEFAULT_MCP_URL = "http://127.0.0.1:8000/mcp"
         private const val DEFAULT_MODEL_URL = "http://127.0.0.1:11434"
-        private const val DEFAULT_MODEL_NAME = "llama3.2:1b"
+        private const val DEFAULT_MODEL_NAME = "qwen2.5:1.5b"
     }
 }
