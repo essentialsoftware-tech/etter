@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Etter · asistente local</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div id="assistant" class="avatar" aria-label="Avatar de Etter"></div>
+        <div class="heading">
+          <p class="eyebrow">Etter local</p>
+          <h1>Tu asistente, sin nube</h1>
+          <p id="status" class="status">Conectando con el núcleo…</p>
+        </div>
+        <button id="clear" class="icon-button" type="button" aria-label="Limpiar conversación">↺</button>
+      </header>
+
+      <section class="capabilities" aria-label="Integraciones mediante MCP">
+        <span>Matrix</span><span>Correo</span><span>Teléfono</span><span>Navegador</span>
+      </section>
+
+      <section id="messages" class="messages" aria-live="polite" aria-label="Conversación">
+        <article class="message assistant-message">
+          <p>Hola. Puedo ayudarte con tareas locales mediante herramientas MCP. ¿Qué necesitas?</p>
+        </article>
+      </section>
+
+      <form id="composer" class="composer">
+        <label for="input">Mensaje para Etter</label>
+        <div class="composer-row">
+          <textarea id="input" rows="2" placeholder="Escribe una tarea…" required></textarea>
+          <button id="send" type="submit">Enviar</button>
+        </div>
+      </form>
+      <footer>IA local · MCP estándar · solo 127.0.0.1</footer>
+    </main>
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

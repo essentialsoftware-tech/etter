@@ -1,0 +1,10 @@
+[package]
+name = "etter_desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+etter_core = { path = "../etter_core" }
+serde_json = "1"
+getrandom = "0.2"
