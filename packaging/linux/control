@@ -1,8 +1,0 @@
-Package: etter
-Version: __VERSION__
-Section: utils
-Priority: optional
-Architecture: amd64
-Maintainer: Essential Software
-Description: Etter local AI assistant
- Etter runs local Qwen models through Ollama and MCP integrations.

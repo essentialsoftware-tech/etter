@@ -1,43 +1,32 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Etter · asistente local</title>
-    <link rel="stylesheet" href="/assets/styles.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Overcast</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; background: #101418; color: #f4f7fb; }
+      main { max-width: 48rem; margin: auto; }
+      button, input { font: inherit; padding: .75rem; border-radius: .75rem; border: 1px solid #607080; }
+      input { width: 100%; box-sizing: border-box; background: #1b232b; color: inherit; }
+      button { margin-top: .75rem; background: #7657ff; color: white; cursor: pointer; }
+      #response { margin-top: 1rem; white-space: pre-wrap; }
+    </style>
   </head>
   <body>
-    <main class="shell">
-      <header class="topbar">
-        <div id="assistant" class="avatar" aria-label="Avatar de Etter"></div>
-        <div class="heading">
-          <p class="eyebrow">Etter local</p>
-          <h1>Tu asistente, sin nube</h1>
-          <p id="status" class="status">Conectando con el núcleo…</p>
-        </div>
-        <button id="clear" class="icon-button" type="button" aria-label="Limpiar conversación">↺</button>
-      </header>
-
-      <section class="capabilities" aria-label="Integraciones mediante MCP">
-        <span>Matrix</span><span>Correo</span><span>Teléfono</span><span>Navegador</span>
-      </section>
-
-      <section id="messages" class="messages" aria-live="polite" aria-label="Conversación">
-        <article class="message assistant-message">
-          <p>Hola. Puedo ayudarte con tareas locales mediante herramientas MCP. ¿Qué necesitas?</p>
-        </article>
-      </section>
-
-      <form id="composer" class="composer">
-        <label for="input">Mensaje para Etter</label>
-        <div class="composer-row">
-          <textarea id="input" rows="2" placeholder="Escribe una tarea…" required></textarea>
-          <button id="send" type="submit">Enviar</button>
-        </div>
-      </form>
-      <footer>IA local · MCP estándar · solo 127.0.0.1</footer>
+    <main>
+      <h1>Overcast AI</h1>
+      <p>Weather, Matrix, email, phone integrations and MCP tools.</p>
+      <input id="prompt" placeholder="Ask Overcast" />
+      <button id="send">Send</button>
+      <div id="response"></div>
     </main>
-    <script type="module" src="/assets/app.js"></script>
+    <script>
+      const response = document.getElementById('response');
+      document.getElementById('send').addEventListener('click', async () => {
+        response.textContent = 'Connecting to the configured AI provider…';
+        response.textContent = 'Connect a provider in Android settings or configure the desktop AI service.';
+      });
+    </script>
   </body>
 </html>
