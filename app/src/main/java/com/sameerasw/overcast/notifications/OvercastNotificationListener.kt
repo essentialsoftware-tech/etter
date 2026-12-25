@@ -16,7 +16,10 @@ class OvercastNotificationListener : NotificationListenerService() {
             val appNotification = AppNotification(
                 id = notification.key,
                 packageName = notification.packageName,
-                appName = packageManager.getNameForPackage(notification.packageName) ?: notification.packageName,
+                appName = runCatching {
+                    val info = packageManager.getApplicationInfo(notification.packageName, 0)
+                    packageManager.getApplicationLabel(info).toString()
+                }.getOrNull() ?: notification.packageName,
                 title = notification.notification.extras.getString("android.title") ?: "",
                 text = notification.notification.extras.getString("android.text") ?: "",
                 timestamp = notification.postTime,
